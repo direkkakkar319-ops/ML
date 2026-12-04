@@ -6,7 +6,7 @@ Analytical Derivative
 from helper import cube, square
 
 
-def numerical_derivative(f, x, h=1e-4):
+def numerical_derivative(f, x, h=1e-4) -> float:
     return (f(x + h) - f(x - h)) / (2 * h)
 
 

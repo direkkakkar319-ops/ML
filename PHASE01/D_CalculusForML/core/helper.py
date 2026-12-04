@@ -1,8 +1,8 @@
-def square(x):  # return square of `x`
+def square(x) -> float:  # return square of `x`
     return x**2
 
 
-def cube(x):
+def cube(x) -> float:
     return x**3
 
 

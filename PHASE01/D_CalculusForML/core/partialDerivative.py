@@ -1,7 +1,7 @@
 from helper import f_multi
 
 
-def numerical_gradient(f, point, h=1e-7):
+def numerical_gradient(f, point, h=1e-7) -> list:
     gradient = []
     for i in range(len(point)):
         point_plus = list(point)
