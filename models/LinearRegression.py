@@ -3,9 +3,10 @@ import numpy as np
 class LinearRegression():
     """LinearRegression model from scratch"""
 
-    def __init__(self, lr=0.01, iter=1000):
+    def __init__(self, lr=0.01, iter=1000, l2=0.0):
         self.lr = lr 
         self.iter = iter
+        self.l2 = l2 
         self.w = None
         self.b = None
     
@@ -26,11 +27,11 @@ class LinearRegression():
 
             # Step2: Note the error and find the loss
             err = y_pred - y 
-            loss = np.mean(err**2) #mean squared error we used
+            loss = np.mean(err**2) + self.l2 * np.sum(self.w**2) #mean squared error we used
             self.loss_history.append(loss)
             
             # step3: calculating the gradients
-            w_gradient = (X.T @ err) * (2 / r)
+            w_gradient = (X.T @ err) * (2 / r) + 2 * self.l2 * self.w
             b_gradient = np.sum(err) * (2 / r)
             
             # step 4: updating the weight and biase
