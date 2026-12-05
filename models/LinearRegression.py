@@ -30,7 +30,7 @@ class LinearRegression():
             self.loss_history.append(loss)
             
             # step3: calculating the gradients
-            w_gradient = (X.T @ err) *(2 / r)
+            w_gradient = (X.T @ err) * (2 / r)
             b_gradient = np.sum(err) * (2 / r)
             
             # step 4: updating the weight and biase
