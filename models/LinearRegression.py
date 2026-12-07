@@ -27,7 +27,7 @@ class LinearRegression():
 
             # Step2: Note the error and find the loss
             err = y_pred - y 
-            loss = np.mean(err**2) + self.l2 * np.sum(self.w**2) #mean squared error we used
+            loss = np.mean(err**2) + self.l2 * np.sum(np.square(self.w)) #mean squared error we used
             self.loss_history.append(loss)
             
             # step3: calculating the gradients

@@ -1,0 +1,114 @@
+import numpy as np 
+
+
+def _euclidean(X, y):
+    total = 0
+
+    for i in range(len(X)):
+        total += np.square(X[i]-y[i])
+    
+    return  np.sqrt(total)
+
+
+def _manhattan(X, y):
+    total = 0 
+    
+    for i in range(len(X)):
+        total += np.abs(X[i]-y[i])
+
+    return total
+
+
+def _minkowski(X, y, p):
+    total = 0
+
+    for i in range(len(X)):
+        total += np.abs(X[i]-y[i]) ** p 
+    
+    return total ** (1 / p) 
+
+
+_DISTANCES = {"euclidean": _euclidean , "manhattan": _manhattan, "minkowski": _minkowski}
+
+def distances(metric:str, X, y, p):
+    if metric not in _DISTANCES:
+        raise ValueError(f"Wrong value is entered choose from this {list(_DISTANCES)}")
+    
+    if metric=="euclidean":
+        return _euclidean(X, y)
+
+    if metric == "manhattan":
+        return _manhattan(X, y)
+
+    if metric == "minkowski":
+        return _minkowski(X, y, p)
+
+
+class KNNRegressor():
+    def __init__(self, n_neighbors:int, weights:str="distance", p:int=2, metric:str="euclidean"):
+        self.n_neighbors = n_neighbors
+        self.weights = weights 
+        self.p = p 
+        self.metric = metric 
+
+        self.X_train = None 
+        self.y_train = None 
+        self.w = None 
+        self.b = None 
+
+
+    def fit(self, X, y):
+        X = np.asarray(X, dtype=float) 
+        y = np.asarray(y, dtype=float).ravel()
+
+
+        if self.n_neighbors > len(X):
+            raise ValueError("neighbours are more than the tranining samples")
+
+        if len(X) != len(y):
+            raise ValueError("X and y have different number of rows")
+
+        self.X_train = X 
+        self.y_train = y 
+
+        return self 
+
+
+    def predict(self, X): 
+        if self.X_train is None or self.y_train is None:
+            raise("Train the mode before using `predict()`")
+        
+        X = np.asarray(X, dtype=float)
+        
+        if X.ndim == 1: 
+            X = X.reshape(1, -1)
+
+        preds = []
+        dists = []
+
+        for x in X: 
+            for x_train in self.X_train:
+                dists.append(distances(self.metric, x, x_train, self.p))
+
+            dists = np.asarray(dists)
+
+            idx = np.argsort(dists)[:self.n_neighbors] 
+            d = dists[idx] 
+            targets = self.y_train[idx] 
+
+            if self.weights=="uniform":
+                pred = targets.mean()
+            
+            elif self.weights=="distance":
+                zero = d = 0 
+                
+                if zero.any():
+                    pred = targets[zero].mean()
+                
+                else:
+                    w = 1 / d
+                    pred = np.sum(w * targets) / np.sum(w)
+            
+            preds.append(pred)
+
+        return np.arr(preds)

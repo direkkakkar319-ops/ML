@@ -11,7 +11,7 @@ class LogisticRegression():
         self.lambda_= lambda_
         self.b = None 
         self.w = None 
-
+        self.loss_history = []
 
     def _sigmoid(self, z):
         """Returns the value between 0 and 1 as probability of a raw value"""
