@@ -93,14 +93,14 @@ class KNNRegressor():
             dists = np.asarray(dists)
 
             idx = np.argsort(dists)[:self.n_neighbors] 
-            d = dists[idx] 
             targets = self.y_train[idx] 
 
             if self.weights=="uniform":
                 pred = targets.mean()
             
             elif self.weights=="distance":
-                zero = d = 0 
+                d = dists[idx] 
+                zero = d == 0 
                 
                 if zero.any():
                     pred = targets[zero].mean()
