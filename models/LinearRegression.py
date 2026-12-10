@@ -14,7 +14,7 @@ class LinearRegression():
     def fit(self, X, y) -> None:
         """Fitting the data in the model"""
         X = np.asarray(X, dtype=float)
-        y = np.asarray(y, dtype=float)
+        y = np.asarray(y, dtype=float).ravel()
         r, c = X.shape
 
         self.w = np.zeros(c)

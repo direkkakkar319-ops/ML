@@ -27,7 +27,6 @@ def _minkowski(X, y, p):
     
     return total ** (1 / p) 
 
-
 _DISTANCES = {"euclidean": _euclidean , "manhattan": _manhattan, "minkowski": _minkowski}
 
 def distances(metric:str, X, y, p):
@@ -44,7 +43,7 @@ def distances(metric:str, X, y, p):
         return _minkowski(X, y, p)
 
 
-class KNNRegressor():
+class KNNBase():
     def __init__(self, n_neighbors:int, weights:str="distance", p:int=2, metric:str="euclidean"):
         self.n_neighbors = n_neighbors
         self.weights = weights 
@@ -74,7 +73,7 @@ class KNNRegressor():
         return self 
 
 
-    def predict(self, X): 
+    def _validate_data(self, X): 
         if self.X_train is None or self.y_train is None:
             raise("Train the mode before using `predict()`")
         
@@ -83,32 +82,80 @@ class KNNRegressor():
         if X.ndim == 1: 
             X = X.reshape(1, -1)
 
-        preds = []
+        if self.X_train != X:
+            raise ValueError(f"Traning data has {len(self.X_train)} and the data give has {len(X)}")
+        
+        return X
+
+
+    def _calculate_distances(self, X):
+        X = self._validate_data(X)
         dists = []
 
         for x in X: 
-            for x_train in self.X_train:
-                dists.append(distances(self.metric, x, x_train, self.p))
+            row = [distances(self.metric, x, x_train, self.p) for x_train in self.X_train]
+            dists.append(row)
 
-            dists = np.asarray(dists)
+        return np.asarray(dists, dtype=float)
 
-            idx = np.argsort(dists)[:self.n_neighbors] 
-            targets = self.y_train[idx] 
 
-            if self.weights=="uniform":
-                pred = targets.mean()
-            
-            elif self.weights=="distance":
-                d = dists[idx] 
+class KNNRegressor(KNNBase):
+    def __init__(self, n_neighbors, weights = "distance", p = 2, metric = "euclidean"):
+        super().__init__(n_neighbors, weights, p, metric)
+
+
+    def predict(self, X):
+        dists = self._calculate_distances(X)
+
+        preds = []
+
+        for row in dists:
+            idx = np.argsort(row)[:self.n_neighbors]
+            targets = self.y_train[idx]
+
+            if self.weights == "uniform":
+                pred = np.mean(targets)
+
+            elif self.weights == "distance":
+                d = dists[idx]
                 zero = d == 0 
-                
+
                 if zero.any():
-                    pred = targets[zero].mean()
-                
+                    pred = np.mean(targets[zero])
+
                 else:
-                    w = 1 / d
-                    pred = np.sum(w * targets) / np.sum(w)
+                    w = 1/d 
+                    pred =  np.sum(w * targets) / np.sum(w)
             
             preds.append(pred)
 
-        return np.arr(preds)
+        return np.asarray(preds, dtype=float)
+
+
+class KNNClassifier(KNNBase):
+    def __init__(self, n_neighbors, weights = "distance", p = 2, metric = "euclidean"):
+        super().__init__(n_neighbors, weights, p, metric)
+
+
+    def predict(self, X):
+        dists = self._calculate_distances(X)
+
+        preds = []
+
+        for row in dists:
+            idx = np.argsort(row)[:self.n_neighbors]
+            targets = self.y_train[idx]
+            d = row[idx]
+
+            # if self.weights == "uniform":
+            #     votes = np.ones(len(targets))
+
+            # elif self.weights == "distance":
+            #     zero = d == 0
+
+            #     if zero.any():
+            #         targets = targets[zero]
+            #         votes = np.ones(len(targets))
+            #     else: 
+            #         votes = 1/d 
+                
